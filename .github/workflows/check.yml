@@ -1,0 +1,47 @@
+name: Sparse shadows
+'on':
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Finite checks and witness replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: sha256sum --check SHA256SUMS
+      - run: |
+          set -euo pipefail
+          python3 --version
+          g++ --version
+          python3 -u -B checks/run.py | tee checks.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: finite-replay
+          path: |
+            checks.log
+            build/*.txt
+          if-no-files-found: error
+  formal:
+    name: Numerical discharge in Lean and fresh kernel replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: sha256sum --check SHA256SUMS
+      - run: bash ci/install-lean.sh
+      - run: |
+          set -euo pipefail
+          bash ci/formal.sh | tee formal.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-discharge
+          path: formal.log
+          if-no-files-found: error

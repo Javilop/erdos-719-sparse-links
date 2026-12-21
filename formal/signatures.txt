@@ -1,0 +1,6 @@
+'ShadowDischarge.low' depends on axioms: [propext, Quot.sound]
+'ShadowDischarge.seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShadowDischarge.rates' does not depend on any axioms
+'ShadowDischarge.high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShadowDischarge.discharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShadowDischarge.strictDischarge' depends on axioms: [propext, Classical.choice, Quot.sound]

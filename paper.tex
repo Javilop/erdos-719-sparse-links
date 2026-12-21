@@ -1,0 +1,916 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=30mm,right=30mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella-regular.otf}[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\usepackage{unicode-math}
+\setmathfont{texgyrepagella-math.otf}
+\definecolor{ink}{HTML}{182E42}
+\definecolor{sea}{HTML}{006355}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea]{hyperref}
+\hypersetup{pdftitle={Pair covers of triple systems with sparse shadows},pdfauthor={Javi Lopez}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.10}
+\setlength{\emergencystretch}{2em}
+\newcommand{\repo}{\href{https://github.com/Javilop/erdos-719-sparse-links}{\texttt{github.com/Javilop/erdos-719-sparse-links}}}
+\newcommand{\hd}[1]{\par\noindent{\color{sea}\bfseries #1}\enspace}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea}\textsc{Erdős Problems 167 and 719}}
+\fancyhead[R]{\small\color{ink}Pair covers with sparse shadows}
+\fancyfoot[L]{\small\color{ink}Javi Lopez\quad /\quad 21 December 2026}
+\fancyfoot[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\clubpenalty=10000\widowpenalty=10000\raggedbottom
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\F}{\mathcal F}
+\newcommand{\del}{\mathbin{\backslash}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\key}[1]{\texttt{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\mad}{\operatorname{mad}}
+\newcommand{\sh}{\partial}
+\newcommand{\vv}{\mathcal V}
+\newcommand{\Rset}{\mathcal R}
+\newcommand{\powers}[2]{\binom{#1}{#2}}
+\newcommand{\bs}{\mathbin{\backslash}}
+\newcommand{\smallhdr}[1]{\par\medskip{\bfseries\color{sea}#1}\quad}
+\begin{document}
+{\fontsize{23}{28}\selectfont\bfseries\color{ink}
+Pair covers of triple systems\\with sparse shadows\par}
+\medskip
+{\large Javi Lopez}\hfill 21 December 2026\par
+\medskip
+
+\hd{Abstract}
+Let $\HH$ be a family of triples and let $D$ be its graph of
+occurring pairs. If every nonempty subgraph of $D$ has average
+degree at most $36/5$, then $\HH$ has a pair cover of size at most
+twice its pair-disjoint packing number. The family can omit arbitrary
+triangles of $D$. The main local step forces every point of
+degree seven in an irreducible family to have at least four
+neighbors of degree at least eight. We give a discharging proof
+with finite, reproducible local checks. A link argument yields
+an Erdős--Sauer decomposition bound for hypergraphs in every
+rank $r\ge 3$ under a condition on the links of their simplices.
+
+\hd{Materials}
+The article, verification programs, finite certificates and Lean
+proof of the numerical discharge are available at\par\nobreak
+\repo.
+
+\section{Results}
+
+All systems in this paper are finite and simple. We call the members
+of a family of $k$-sets \emph{rows}, and their $(k-1)$-subsets
+\emph{faces}. A packing consists of rows having no face in common
+between any two. A cover is a set of faces meeting every row by
+inclusion. Write $\nu$ for maximum packing size and $\tau$ for
+minimum cover size. The shadow $\sh\HH$ is the set of all faces
+of the rows of $\HH$. For triples this is a graph, on the union of
+the triples. For a graph $D$ put
+\[
+  \mad(D)=\max_{\varnothing\ne W\subseteq V(D)}
+          \frac{2|E(D[W])|}{|W|},
+  \qquad \mad(\varnothing)=0 .
+\]
+\begin{theorem}\label{main}
+If $\HH$ is any family of triples with $\mad(\sh\HH)\le 36/5$,
+then $\tau(\HH)\le 2\nu(\HH)$.
+\end{theorem}
+Taking all triangles of a graph $G$ gives Tuza's inequality
+when $\mad(G)\le 36/5$. It even suffices to impose the bound
+after dropping the edges in no triangle.
+
+\newpage
+\hd{Context}
+Aharoni and Zerbib~\cite{az} conjectured $\tau\le 2\nu$ for
+arbitrary families of triples. Their general conjecture implies
+$\tau\le(k-1)\nu$ for $k\ge3$, with the same coefficient for
+$k=3,4$. One distinction
+already matters at $k=3$. For example, among the four triples
+on four points one can keep just three and still have the same
+shadow. A packing that uses the fourth triangle of this shadow
+need not be available in the system. Our tests retain the list
+of actual triples at each center.
+
+For graph triangles Puleo~\cite{puleo} proved the bound for
+$\mad(G)<7$. His reducible sets, matching tests and discharging
+are the starting point here. Eriksson's manuscript~\cite{erik}
+gives $\mad(G)<249/35$ for graphs. In particular his graph argument
+also forces four high neighbors at each seven. His companion
+paper~\cite{free} uses the incident-edge test for stars in a study
+of $K_4$-free graphs. Theorem~\ref{main} increases the general graph threshold
+to $36/5$ and applies to selected triangle families as well.
+Bounds on the maximum degree of the entire graph, such as those
+of Gupta~\cite{gupta} and Kandasamy~\cite{kandasamy}, address a
+different range. The shadow condition permits arbitrarily large
+individual degrees. For instance, arbitrarily many copies of $K_7$
+sharing just one vertex have maximum average degree below seven.
+In any induced subgraph containing the common vertex, a copy
+contributes at most $\binom{j+1}{2}\le 7j/2$ edges for $j$
+other vertices.
+
+\hd{Application to decomposition}
+For $k\ge4$, let $\F$ be a family of $k$-sets. For a set $A$
+of size $k-3$ put
+\[
+ \F_A=\{T: A\cup T\in\F,\ T\cap A=\varnothing,\ |T|=3\}.
+\]
+Say a sequence $A_1,\ldots,A_m$ clears $\F$ if, starting
+with $\F^0=\F$, at step $i$ we remove all rows containing $A_i$
+to obtain $\F^i$, and $\F^m=\varnothing$.
+\begin{corollary}\label{lift}
+If such a sequence satisfies
+$\mad(\sh(\F^{i-1}_{A_i}))\le 36/5$ at every step, then
+$\tau(\F)\le(k-1)\nu(\F)$.
+\end{corollary}
+\begin{proof}
+Use induction on the sequence length. Write $A=A_1$. Apply
+Theorem~\ref{main} to $\F_A$, obtaining a packing $P$ of $p$
+triples and a pair cover $C$ of size at most $2p$.
+Lift the packing by adjoining $A$ to every triple. Pay the faces
+$A\cup e$ for $e\in C$ and also
+\[
+                 (A\del\{a\})\cup T \qquad(a\in A,\ T\in P).
+\]
+This covers all rows through $A$ and all rows sharing a face
+with a lifted row. Indeed a shared face either contains $A$ or
+is one of the displayed faces. Delete every row covered by these
+purchases. The residual family is contained in $\F^1$.
+The remaining sequence still works since every residual link is a
+subfamily of the corresponding link in the original sequence.
+We can thus append the lifted packing to a residual packing at cost
+at most $(2+|A|)p=(k-1)p$. The empty sequence is immediate.
+\end{proof}
+
+\newpage
+For an $r$-graph $G$ write $K(G)$ for the $(r+1)$-sets whose
+$r$-subsets are all edges of $G$. Such a set supports a simplex.
+Let $\ex_r(n,K_{r+1}^{(r)})$ be the maximum size of a
+simplex-free $r$-graph on $n$ points.
+\begin{corollary}[Erdős--Sauer, a sparse-link case]\label{erdos}
+Let $G$ be an $r$-graph on $n$ points, $r\ge3$. If $K(G)$ satisfies
+the hypothesis of Corollary~\ref{lift} with $k=r+1$, then $G$
+can be partitioned into at most $\ex_r(n,K_{r+1}^{(r)})$ parts,
+each a single edge or the edges of one simplex.
+\end{corollary}
+\begin{proof}
+Deleting a cover of $K(G)$ leaves a simplex-free graph.
+Replacing the $r+1$ edges of each simplex of a maximum packing
+by one part therefore gives
+\[
+ |G|-r\nu(K(G))\le |G|-\tau(K(G))\le\ex_r(n,K_{r+1}^{(r)}).
+\]
+\end{proof}
+This is a sufficient condition for Erdős problem 719~\cite{erdos}.
+It imposes no bound on $n$. At $r=3$ each step removes all remaining
+tetrahedra at one vertex. The graph used there joins $i,j$ precisely
+when some remaining tetrahedron contains the chosen vertex and
+$i,j$. Having one suitable vertex in every nonempty residual system
+suffices. More generally one may use any family of $(r-2)$-sets
+meeting every simplex by inclusion whose original links satisfy
+the bound. For related link reductions see~\cite{dav,lopez}.
+
+\section{Local reductions}
+
+We now work with triples $\HH$. Write $D=\sh\HH$ and take all
+neighborhoods and degrees in $D$. A \emph{reduction} consists of
+a nonempty packing $P$ and at most $2|P|$ pairs $C$ covering
+all triples sharing a pair with a member of $P$, including the
+members themselves. Call a nonempty family \emph{irreducible}
+if it admits no reduction. We will prove the following stronger
+local statement.
+\begin{theorem}\label{irr}
+The average degree of the shadow of every irreducible family
+is strictly greater than $36/5$.
+\end{theorem}
+Indeed Theorem~\ref{irr} implies Theorem~\ref{main}. If the latter's
+hypothesis holds, a nonempty family admits a reduction. Remove all
+triples covered by $C$. The new shadow is a subgraph of $D$, and
+a packing of the remaining triples may be extended by $P$.
+Induction finishes the proof.
+
+\hd{Locality}
+For a set of centers $U$ we know all triples through at least
+one center. It suffices to pack some of them, cover them all and
+include in the cover every pair of a packed triple disjoint from $U$.
+Such pairs are called exterior bases. A triple outside the list
+can touch the packing only at an exterior base.
+
+
+\newpage
+Write $L_x$ for the link graph at $x$, on the open neighborhood
+$N(x)$, with $ij$ an edge if and only if $xij\in\HH$. We use
+juxtaposition for sets of distinct points. For adjacent $x,y$ put
+$R(x,y)=\{i:xyi\in\HH\}$ and call its members \emph{tips}.
+This set can be smaller than $N(x)\cap N(y)$. We call $xi$ a
+spoke at $x$. In what follows $\HH$ is irreducible.
+
+\begin{lemma}\label{stars}
+Each link has minimum degree at least two. Each point has degree
+at least five. At a point of degree five or six the link is a
+complete graph minus a matching, possibly empty.
+\end{lemma}
+\begin{proof}
+Suppose $M$ is a nonempty matching in $L_x$ and $Z$ is a set of
+at most $|M|$ vertices hitting every edge outside $M$ incident
+with a vertex of $M$. Pack $xij$ for $ij\in M$, pay the base
+pairs $M$ and the spokes from $x$ to $Z$. Any triple touching
+this packing along a spoke is covered, as is each packed triple.
+This is a reduction. In particular a link vertex of degree one
+is impossible, by choosing its edge and paying the spoke to
+its other end.
+
+For clarity we give the full small enumeration, which also supplies
+the seven-point input used later. Pad with isolated positions to
+seven. For each matching $M$ and each $Z$ of size exactly $|M|$,
+mark the interval of graphs containing $M$ for which every
+additional edge either meets $Z$ or avoids all ends of $M$.
+This covers smaller choices of $Z$ by enlargement. Graphs are
+subsets of the 21 available pairs. On deleting the empty graph
+and all marked intervals the counts by support size are
+\[
+\begin{array}{c|rrrr}
+\text{support}&1\text{--}4&5&6&7\\ \hline
+\text{unmarked}&0&546&532&160241 .
+\end{array}
+\]
+On each of the supports of size five and six, direct subtraction
+from the complete graph gives a matching in every case.
+These tests are in \key{stars.py}. We call the last list
+$\mathcal L_7$.
+\end{proof}
+
+Call a point \emph{low} if its degree is five or six and \emph{high}
+if its degree is at least eight. We use \emph{five}, \emph{six} and
+\emph{seven} for points of the indicated degrees.
+
+\begin{lemma}\label{twins}
+Three sevens cannot have the same closed neighborhood.
+\end{lemma}
+\begin{proof}
+Suppose $x,y,z$ have this common set of eight points, and let
+$S$ be the other five points. At each center $i$ let $A_i$
+be its link restricted to $S$. We can choose distinct tips
+$t_{ij}\in R(i,j)\cap S$ for the three pairs of centers and
+distinct bases $b_i\in A_i$ such that $b_i$ avoids the two tips
+assigned at $i$. We specify the finite check of this assertion below.
+
+Pack the three $ijt_{ij}$ and the three $ib_i$. As the three
+bases on $S$ form a disconnected graph, one component and its
+complement each have size at most four. Fill these two parts to
+four each using the centers. The twelve pairs within parts meet
+every triple on the eight points and contain the exterior bases.
+
+To check the choice, record the three tip sets in $S$ by the five
+columns of a binary $3$ by $5$ matrix. Sort the columns and take
+one representative under permutations of the three rows, which
+are all induced by permutations of the centers. Also fix whether
+$xyz$ occurs. The three lists of choices of $A_i$ are now
+independent, each obtained from $\mathcal L_7$ by imposing
+these entries. Retain the inclusion-minimal graphs in each list.
+Enlargement preserves any choice. There are 145 cases with
+nonempty lists and $11\,975\,024$ triples of minimal choices.
+For each first and second graph enumerate every assignment of
+distinct tips and the first two admissible bases. Form the union
+of available third bases over these assignments. Every possible
+third graph meets this union, as checked by \key{twins.py}.
+\end{proof}
+
+\section{Low points}
+
+\begin{lemma}\label{low}
+Low points are independent. Two fives have at most three common
+neighbors.
+\end{lemma}
+\begin{proof}
+Suppose $u,v$ are adjacent low points and put $R=R(u,v)$,
+$c=|R|$. In $L_u$ the vertex $v$ misses at most one other
+vertex. Thus $c=d(u)-1$ or $d(u)-2$ and likewise at $v$.
+Denote by $a,b$ the extra neighbors outside $R$ and the two
+centers at $u,v$ respectively, when present. They may coincide.
+Each extra sees all of $R$ in its own link. On any four points
+of a complete graph minus a matching there are at least two
+perfect matchings. Distinct perfect matchings on the four are
+edge-disjoint.
+
+\hd{Degrees five and five, $c=3$}
+Write $R=\{i,j,k\}$. Pack $uaj,vbk,uvi$. Pay $aj,bk$, the
+spokes at $u$ except those to $v,a,j$, and the spokes at $v$
+except those to $u,b,k$. This covers both stars since $uva$
+and $uvb$ are absent.
+
+\hd{Degrees five and five or five and six, $c=4$}
+Pack distinct perfect matchings on $R$ at the two centers.
+Pay all six pairs on $R$, the pair $uv$ and any extra spoke.
+
+\hd{Two sixes, $c=4$}
+Choose $i\in R$ and pack $uvi$. Pack at $u$ a perfect matching
+on $(R\del\{i\})\cup\{a\}$, and at $v$ one with $b$ in place
+of $a$. Choose distinct partners $j,k$ for $a,b$. The four
+bases are distinct even if $a=b$. Pay these bases and the
+spokes specified in the first case.
+
+\hd{Two sixes, $c=5$}
+Pack $uvi$ and distinct perfect matchings on $R\del\{i\}$
+at the two centers. Pay all six pairs on these four points and
+$uv,ui,vi$. This completes the adjacency cases.
+
+Finally, if two nonadjacent fives have four common neighbors,
+pack distinct perfect matchings there. The six pairs on these
+points and one further spoke at each center suffice.
+\end{proof}
+
+\subsection{Two-center tests}\label{pairtest}
+For adjacent centers $u,v$ write $R=R(u,v)$,
+$A=L_u-v$ and $B=L_v-u$. For matchings $M\subseteq A$,
+$N\subseteq B$ sharing no edge, pack $uM,vN$ and, if possible,
+one $uvi$ for $i\in R$ unused by either matching. Write
+$\epsilon=1$ if this row is added and $0$ otherwise.
+Pay $F=M\cup N$. This leaves budget $|F|+2\epsilon$.
+One can simply branch on each of the three possible pairs
+of a still uncovered local triple until the budget is used up.
+This is the test of \key{low\_seven.py}.
+
+Here is a second way to seek a cover. Write $\beta$ for the
+ordinary vertex cover number of a graph. For $X\subseteq V(A)$
+omit the spokes from $u$ to $X$, pay those to $V(A)\del X$
+and buy the edges $E=(A\del F)[X]$. Put $K=B\del(F\cup E)$,
+$Y=R\cap X$. In addition to $F$ this costs
+\begin{equation}\label{eqpair}
+ |V(A)\del X|+|E|+\min\{1+\beta(K),\ |Y|+\beta(K-Y)\}.
+\end{equation}
+The first option pays $uv$ and spokes from $v$ covering $K$.
+The second pays the spokes to $Y$ from $v$ and covers the
+remaining graph with such spokes. Graph subtractions use actual
+point labels, so pairs involving distinct external points never
+cancel. We require a nonempty packing and use only successful
+covers to discard a case. In particular, when using a restricted
+search we are free to carry any missed case to the next test.
+
+\begin{lemma}\label{lowseven}
+A low point has at most two neighbors of degree seven. If there
+are two, they miss each other in its link.
+\end{lemma}
+\begin{proof}
+Let $u$ be low and $v$ an adjacent seven. Put $c=|R|$,
+$Q=N(v)\del(\{u\}\cup R)$. The graph $A$ is complete on $R$
+and possibly one extra point $t$, minus a matching on $R$.
+The extra can be in $Q$ or outside $N[v]$. Run the first
+two-center test with the full link of $v$ in $\mathcal L_7$.
+Take representatives of $B$ under permutations within $R$ and
+within $Q$, then use every placement of $t$ and every matching
+missing on $R$. The counts are
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$d(u)$&$c$&types of $B$&tests&residual pairs&residual types\\
+\midrule
+5&3&85&1360&18&8\\
+5&4&169&1690&7&4\\
+6&4&169&5070&7&7\\
+6&5&128&3328&0&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The program checks two properties of the residual pairs.
+First, $B$ contains every edge between $R$ and $Q$.
+Second, for $d(u)=6$ the extra $t$ is outside $N[v]$, and
+$A$ is either complete or missing two disjoint pairs, in which
+case $B[R]$ consists of just these two pairs.
+
+For a six $u$, the missing matching in $L_u$ therefore has
+one or three edges. With one edge, only its ends can be sevens.
+With three, every $i\in R$ sees its missing partner in $D$
+by a triple through $v$. If $i$ were a seven, the extra at
+$(u,i)$ would have to be outside $N[i]$, a contradiction.
+Only $v,t$ can be sevens.
+
+Now let $u$ be a five. Suppose $v,w$ are sevens adjacent in
+$L_u$. Each sees all neighbors of the other outside $N[u]$,
+by the first property at that other seven. Their sets of
+neighbors outside $N[u]$ thus agree and have size two or three.
+
+In the size-two case label $u,v,w$ by $0,1,2$ and use $3,4,5$
+for the other neighbors of $0$ and $6,7$ for the exterior.
+Up to symmetry these are all possibilities for the missing
+matching in $L_0$. Pack the indicated triples and pay all pairs
+internal to either part.
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+missing & packing & parts\\
+\midrule
+none or $34$ & $012,\ 035,\ 136,\ 157,\ 237,\ 256$ & $0124,\ 3567$\\
+$13$ with or without $45$ & $024,\ 035,\ 126,\ 134,\ 157,\ 237$ & $0126,\ 3457$\\
+$13,\ 24$ & $012,\ 034,\ 135,\ 146,\ 236,\ 245$ & $0127,\ 3456$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The rows are forced by $L_0$ and the edges between $R$ and $Q$
+in the two other links. Every exterior base is internal to one
+of the parts, and every triple on eight points is covered.
+
+In the size-three case each seven must miss one neighbor of
+$u$ in the shadow, necessarily its missing partner in $L_u$.
+Label $u,v,w$ by $0,1,3$, the missing pairs by $12,34$,
+the last neighbor by $5$ and the common exterior by $6,7,8$.
+Take
+\[
+\begin{aligned}
+ P&=\{013,024,146,157,236,358\},\\
+ C&=\{05,13,14,16,23,24,26,36,46,57,58,78\}.
+\end{aligned}
+\]
+Again the rows are forced. At $0$ the pairs $13,14,23,24$
+and $05$ suffice. At either seven the other possible unhit
+bases away from $0$ are on $5,7,8$ and all three are paid.
+The exterior packing bases are included. Thus the sevens adjacent
+to $u$ are independent in $L_u$, proving the lemma.
+\end{proof}
+
+
+\begin{lemma}\label{duo}
+A point of degree seven or eight has at most one low neighbor.
+\end{lemma}
+\begin{proof}
+Suppose $v$ sees two low points $y_1,y_2$.
+The two are nonadjacent by Lemma~\ref{low}. Label the remaining
+neighbors of $v$ by a set $S$ of size six, padding by one dummy
+when needed. Write
+\[
+ R_i=R(v,y_i),\quad A_i=L_{y_i}-v,\quad K=L_v[S].
+\]
+The graph $A_i$ is complete on $R_i$ and its possible extra
+point, minus a matching on $R_i$. Specify the sizes of the two
+tip sets and their intersection, up to permutations of $S$.
+For each extra use every possible position in $S\del R_i$ or
+a new point, allowing the two extras to coincide. This is a
+superset of the possibilities when a dummy was added.
+
+For each choice and each pair of missing matchings allow $K$
+to be an arbitrary graph on $S$. In $A_1,A_2,K$ choose matchings
+$M_1,M_2,M$ with mutually disjoint edge sets. Pack these at
+their respective centers. Also allow one $vy_it_i$ for each
+$i$, where $t_i\in R_i$ is unused by $M_i$ and $M$ and the
+chosen tips are distinct. Buy $F=M_1\cup M_2\cup M$ and, for
+$X\subseteq S$ such that $K[X]\subseteq F$, the spokes from
+$v$ to $S\del X$. With $Y_i=R_i\cap X$ the total cost is
+\[
+ |F|+6-|X|+\sum_{i=1}^{2}
+ \min\{1+\beta(A_i\del F),\ |Y_i|+\beta((A_i\del F)-Y_i)\}.
+\]
+As in~\eqref{eqpair}, these purchases cover the three stars and
+include every exterior base. A payment involving a dummy
+can be dropped.
+
+The check \key{two\_low.cpp} reconstructs the packing and paid
+pairs on the actual point labels. A successful choice also works
+for every $K'$ containing $M$ and avoiding all pairs $ij$
+for which $vij$ would be uncovered. The program marks this entire
+interval and moves to the next unmarked graph. For degrees
+$(5,5),(5,6),(6,6)$ there are respectively $1868,3812,5912$
+placements including the missing matchings. All $2^{15}$
+graphs are covered in each, a total of $379\,846\,656$ cases.
+\end{proof}
+
+\section{Four high neighbors at every seven}\label{seven}
+
+This section gives the main local estimate. We retain separately
+the graph of triples through a point and the graph of pairs
+occurring among its neighbors. The distinction makes it possible
+to use the argument for any selected family of triples.
+
+\begin{lemma}\label{four}
+Every seven has at least four high neighbors.
+\end{lemma}
+\begin{proof}
+We detail the finite construction. Label positions starting at zero.
+For an edge $i<j$ use bit $j(j-1)/2+i$ in a graph mask. For
+vertex sets use bit $i$. Suppose a seven $x$ has at most three
+high neighbors.
+
+\hd{No low neighbor}
+Label $N(x)$ by $0,\ldots,6$, and let $x=7$. Put
+\[
+                      L=L_x,\qquad X=D[N(x)] .
+\]
+Then $L\in\mathcal L_7$ and $L\subseteq X$. Mark three of the
+seven positions, including all the high ones. Thus every unmarked
+position is a seven. If $X$ has at least five universal vertices
+then two are unmarked and have the same closed neighborhood
+as $x$, contrary to Lemma~\ref{twins}.
+
+Enumerate every $L$ up to permutation, then every $X$ containing
+$L$ with at most four universal positions up to the stabilizer
+of $L$. This gives 6237 orbits. For each orbit try all 35
+possible sets of marks. For an unmarked $y$ put
+\[
+ R=N_L(y),\qquad S=N_X(y),\qquad c=|R|,\qquad s=|S|.
+\]
+The other neighbors of $y$ besides $x$ are the points of $S$
+and $6-s$ fresh positions outside $N[x]$. Order the six positions
+on each side by $R$, then $S\del R$, then the private positions
+of that side. The two sides agree only on $S$.
+
+Enumerate $B=L_y-x$ from $\mathcal L_7$ by requiring that the
+seventh link position, occupied by $x$, have exactly the first
+$c$ positions as neighbors. We impose the following tests.
+\begin{enumerate}
+\item $B[S]\subseteq X$. For each unmarked $i\in S$ require
+\[
+  2+d_{X-y}(i)+|N_B(i)\del S|\le 7 .
+\]
+These neighbors consist of the two centers, other points
+in $N(x)$ and points outside $N[x]$. If $s=6$, equality would
+give three sevens $x,y,i$ with the same closed neighborhood,
+so in this case require strict inequality.
+\item Discard a choice if the test~\eqref{eqpair} with
+$A=L_x-y$ gives a reduction. The implementation in
+\key{pairs.hpp} checks every successful packing and cover on
+the actual two links. It can skip searches, for instance when
+an optional extra base would occur only on the first side.
+All choices without a certificate pass to the next stage.
+\end{enumerate}
+Retain a marking only if every unmarked position has a nonempty
+list. The program \key{seven.cpp} gives 70 orbits supporting
+106 markings in total. The 424 lists have 39\,293 entries.
+
+For each such marking it suffices to take \emph{two} unmarked
+positions $y,z$ and exclude every joint realization of their
+lists. For each choice of their two links identify the two
+sets of fresh positions according to every partial bijection.
+For sizes $a,b$ the number of these bijections is
+\[
+                    \sum_{j=0}^{\min(a,b)}
+                      \binom aj\binom bj j! .
+\]
+The ordinary choice of $y,z$ minimizes this number times the
+two list lengths, breaking ties by labels. For the one marking
+with masks $(L,X,H)=(507852,2097100,112)$, where $H$ records
+the marks, take $y=0,z=3$. Both lists admit the transposition
+of the two fresh positions. Retain the smaller mask of each
+orbit under that swap, checking the mate is present. Every
+partial bijection is still tried, so no identification is lost.
+
+Require that the two lists of triples containing both $y,z$
+agree. In the union of the known shadow on $N[x]$ with the
+pairs supplied by both new stars, reject any degree exceeding
+seven at an unmarked point. Each remaining union of triples
+gives all rows through the three centers $x,y,z$. Equal labeled
+families within a marking need only be checked once.
+The two parts of the enumeration give the counts
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+markings & surviving gluings & after removing repetitions\\
+\midrule
+ordinary 105 & 72\,098 & 39\,832\\
+exceptional one & 12\,368 & 11\,280\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every one admits the certified reduction detailed below.
+
+\hd{One low neighbor}
+By Lemma~\ref{duo} there is at most one, say $y$. If $y$ is a
+six, Lemma~\ref{lowseven} and its proof give four tips of $xy$,
+all high. If $y$ is a five, every tip of $xy$ is again high
+since it is adjacent to $x$ in $L_y$. Only the case of three
+tips remains. Assume that the three other neighbors of $x$
+besides $y$ and the tips are all sevens.
+
+Label $x=7$, $y=6$, the tips $0,1,2$ and those other neighbors
+$3,4,5$. There are 18 residual pairs from Lemma~\ref{lowseven}.
+Let $t$ be the extra neighbor of $y$ outside the tips and $x$.
+Choose $z=3$ unless $t=3$, when we use $z=4$. Thus $y,z$ are
+nonadjacent. The common neighbors of $x,z$ are among the other
+five positions of $N(x)$ excluding $y,z$ and include all tips
+of $xz$. Try every such superset, complete to six positions
+with fresh points and enumerate $L_z$ as before. After testing
+$x,z$ by~\eqref{eqpair}, allow a fresh position at $z$ to equal
+$t$ in all possible ways, including no coincidence, if
+$t\notin N[x]$. This is \key{with\_five.cpp}. Its 139\,196
+pair tests leave 116 three-center systems after identification.
+
+\hd{Terminal certificates}
+In all three lists the verifier \key{join.py} labels the centers
+$A,B,C$ in order and the remaining points alphabetically by
+increasing numerical label. It checks a collection of 177
+witnesses in \key{witnesses.txt}. Each line gives a nonempty
+packing, then a vertical bar, then the purchased pairs. The
+verifier checks that no pair is repeated in the packing, every
+exterior base is bought and the cost is at most twice the packing
+size. For each system it finds a witness whose packed triples
+occur in that system and whose pairs cover it. There are no
+uncovered systems. This proves the lemma.
+\end{proof}
+
+\section{A five next to an eight}
+
+\begin{lemma}\label{eight}
+If a five $u$ sees an eight $v$, then $u$ has at most one
+neighbor of degree seven, and $v$ sees at least three high
+points among the four neighbors of $u$ distinct from $v$.
+\end{lemma}
+\begin{proof}
+Put $R=R(u,v)$, $c=|R|$, $s=|N(u)\cap N(v)|$,
+$A=L_u-v$ and $B=L_v-u$. We show that if $s=3$ or $A$ is
+incomplete then every tip is high. Label the tips first, then
+the other common positions. Other positions are private to the
+respective links. If a tip $i$ has degree at most seven, then
+\[
+               2+d_A(i)+d_B(i)-d_{A\cap B}(i)\le 7,
+\]
+where the intersection uses only pairs on the $s$ common positions.
+
+There are seven positions for $B$. For $A$ on four positions
+the masks up to symmetry are 63, 62 and 30, corresponding to no
+deletion, deletion of $01$ and deletion of $01,23$. For $c=3$
+the last position already misses $v$ in $L_u$, so the last
+mask is excluded. We use the preceding degree test with the
+tip existentially quantified. The program \key{five\_eight.cpp}
+runs~\eqref{eqpair} over the following cases.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$c$&$s$&$A$&maximal graphs $B$&certified graphs visited\\
+\midrule
+3&3&63&18&39\,482\\
+3&3&62&26&58\,320\\
+3&4&62&10&28\,192\\
+4&4&62&13&31\,625\\
+4&4&30&14&28\,723\\
+\bottomrule
+\end{tabular}
+\end{center}
+The degree test is closed under deletion of edges of $B$.
+Enumerate its maximal graphs by single-edge extensions among all
+$2^{21}$ masks. A violation of minimum degree two in the full
+link at $v$ rules out the entire down-set on these positions.
+Otherwise a certificate using the matching $N$ in $B$ remains
+valid for any subgraph containing $N$. Recurse on $B-e$ for
+each $e\in N$ and memoize visited graphs. This covers all
+remaining possibilities and every visit requiring a certificate
+succeeds.
+
+Two sevens at $u$ would miss each other in $L_u$ by
+Lemma~\ref{lowseven}. Hence both would be tips and $A$ would
+be incomplete, which has just been excluded. For $s=3$ all
+three tips are high. For $s=4$ the four common points include
+at most one seven and no low point. This proves both conclusions.
+\end{proof}
+
+
+\section{Discharging}\label{disch}
+
+Fix a high point $v$ of degree $d$ with $\ell$ low neighbors.
+Write $S$ for the remaining neighbors, $k=|S|=d-\ell$, and
+$h$ for the number of sevens in $S$. For each low neighbor $y$
+put $R_y=R(v,y)$ and let $t(y)$ count the sevens adjacent to $y$.
+The tips belong to $S$, by Lemma~\ref{low}. A position in two
+tip sets must be high, by Lemma~\ref{duo}. If $t(y)=2$, both
+sevens are tips since they miss each other in $L_y$.
+
+\begin{lemma}\label{tips}
+We have $k\ge4$. For two distinct fives at $v$ their tip sets
+meet in at most two points, and in at most one if both sets
+have size three. Among fives with tip sets confined to four
+positions there is at most one. On five positions there are
+at most three, and in case of three the only pattern up to
+renaming is
+\[
+                        014,\qquad 234,\qquad 0123 .
+\]
+\end{lemma}
+\begin{proof}
+When $\ell>0$ each tip set has at least three members. If
+$k=3$, then $\ell\ge5$ and three low neighbors can be matched
+to the three positions in $L_v$. Pack those three rows, buy the
+three bases and the three spokes from $v$ to $S$. All triples
+through $v$ are covered since no two low neighbors are adjacent.
+
+The first intersection bound follows from the common neighbor
+$v$ and Lemma~\ref{low}. Suppose two fives $y,z$ have three
+tips each and share tips $j,k$. Let $a,b$ be their respective
+extra neighbors beyond $v$ and their tips. Pack
+\[
+                      yaj,\quad yvk,\quad zbk,\quad zvj .
+\]
+Pay $aj,vk,bk,vj$, the two spokes at $y$ outside $\{v,a,j\}$
+and the two at $z$ outside $\{v,b,k\}$. This covers both stars
+since $yva,zvb$ are absent. The exterior bases are all paid.
+This contradiction proves the stronger intersection bound.
+On four positions the bounds allow at most one tip set.
+On five positions two triples must have disjoint complements,
+so at most two triples fit. At most one four-set fits, and it
+must omit the shared position when both triples occur.
+\end{proof}
+
+\subsection{Transfers}
+Give each point of degree $d$ an initial charge of $300d$.
+The target is 2160 at every point. A high point gives 15 to
+each neighboring seven and to each adjacent low $y$ it gives
+\[
+ \frac{2160-300d(y)}{d(y)-t(y)}
+ \qquad
+ \begin{array}{c|rrr}
+      &t=0&t=1&t=2\\\hline
+ d(y)=5&132&165&220\\
+ d(y)=6&60&72&90
+ \end{array}
+\]
+in the indicated units. By Lemmas~\ref{low} and~\ref{lowseven}
+each low receives precisely its deficit. By Lemma~\ref{four}
+each seven reaches the target, with equality only if it has
+exactly four high neighbors.
+
+Call a five with $t=2$ expensive. Such a neighbor uses two
+sevens among its tips and neither can be a tip of another low
+neighbor of $v$. A nonexpensive five or any six requires at least
+two high positions among its tips. Three nonexpensive fives
+require at least three high positions in total. Otherwise
+each tip set would have size three and contain the same two
+high points, contrary to Lemma~\ref{tips}.
+
+When $k\le6$ and an expensive five occurs, the other tip sets
+are confined to at most four positions. In this situation there
+are at least two other low neighbors since $d\ge9$ by
+Lemma~\ref{eight}. At most one of them can be a five. It cannot
+be expensive as well, since then at most two positions would
+remain available to a third low neighbor. For $k\le5$ no
+expensive five is possible. Indeed $d\ge9$ if one occurs, and
+at least three other tip sets would be confined to three
+positions, forcing all of them to belong to fives.
+
+\subsection{Donor budgets}
+
+We check that the total sent by $v$ is at most $300d-2160$.
+
+\hd{Degree eight}
+There is at most one low neighbor. With none the cost is at most
+$8\cdot15$. With a six it is at most $90+7\cdot15$. With a
+five, Lemma~\ref{eight} gives at most $165+4\cdot15=225$.
+Each cost is strictly below 240.
+
+\hd{Degree nine}
+The budget is 540. With at most one low neighbor the cost is at
+most $220+8\cdot15$. With two there is at least one high position
+in $S$ and the cost is at most $440+6\cdot15=530$.
+
+For $\ell=3$ we have $k=6$. If one five is expensive, at most
+one other five occurs, and at least two positions are high.
+The cost is at most $220+165+90+4\cdot15=535$.
+With no expensive five but at least one six the cost is at most
+$2\cdot165+90+6\cdot15=510$.
+For three nonexpensive fives, $h\le3$ and the cost is at most
+$3\cdot165+3\cdot15=540$. Equality requires $h=3$ and $t=1$
+at all three fives.
+
+For $\ell=4$ we have $k=5$. If there are three fives, the pattern
+of Lemma~\ref{tips} uses every position twice, so $h=0$.
+The five with four tips has $t=0$ and the six has $t\le1$.
+The total is at most $2\cdot165+132+72=534$.
+If there are two fives, the two sixes share at least three tips.
+Thus $h\le2$. If $h=2$, each six must use a seven and the two
+must use different ones. The two fives would be confined to
+the same three positions. Hence $h\le1$ and both sixes have
+$t\le1$. This costs at most $2\cdot165+2\cdot72+15=489$.
+For fewer fives even $165+3\cdot90+5\cdot15=510$ suffices.
+
+For $\ell=5$ we have $k=4$. There is at most one five, every
+six uses all four positions and $h=0$. The cost is at most
+$165+4\cdot72=453$. Larger $\ell$ are excluded by
+Lemma~\ref{tips}.
+
+\hd{Degree at least ten}
+The same restrictions give the upper bounds
+\[
+\begin{array}{c|l}
+ k&\text{total sent}\\ \hline
+ \ge7&220(d-7)+105\\
+ 6&\max\{220+165+90(d-8),\,165(d-6)\}+90\\
+ 5&3\cdot165+90(d-8)+75\\
+ 4&165+90(d-5)+60 .
+\end{array}
+\]
+For the first line use $220(d-k)+15k$. In the second line the
+two terms distinguish presence or absence of an expensive five.
+All entries are strictly below $300d-2160$ at $d=10$ and
+increase more slowly than the budget.
+
+\subsection{Exclusion of equality}
+
+\begin{proof}[Proof of Theorem~\ref{irr}]
+Since the transfers balance, the average degree is at least
+$2160/300=36/5$. Suppose equality holds. There is a high point
+by the average. Every high point has degree nine, with three
+neighboring fives, three sevens and three highs. Every five has
+one seven as a neighbor, since it receives a payment from a high
+point. No six is possible for the same reason.
+
+Let $y$ be any five, $q$ its seven, and $v$ any of its four
+high neighbors. Then $q\in R_y$ at $v$. Otherwise $R_y$ would
+consist of the three high positions. Another three-tip set
+would meet it in at least two points. Thus both other sets
+would have size four, each containing all three highs, again
+impossible by Lemma~\ref{tips}.
+
+Consequently $R(y,q)$ is the set $R$ of all four high neighbors
+of $y$. These are all the high neighbors of $q$, since the
+seven also attained equality. The remaining two neighbors
+of $q$ apart from $y$ and $R$ are sevens by Lemma~\ref{duo}.
+By the cross edges in the proof of Lemma~\ref{lowseven} each
+of these two sevens sees all of $R$.
+
+At any $v\in R$, the three sevens just identified are precisely
+the tips of degree seven supplied, one apiece, by its three
+neighboring fives. They are distinct by Lemma~\ref{duo}.
+Let $y'$ be one of the other fives and $q'$ its seven.
+Its four high neighbors are exactly the four high neighbors
+of $q'$, by the same reasoning as for $y,q$. But $q'$ sees
+all of $R$. Hence $y,y'$ have four common neighbors, contrary
+to Lemma~\ref{low}. This proves strict inequality.
+\end{proof}
+
+
+\section{Verification and attribution}
+The proof uses integer arithmetic and finite enumeration.
+In \key{checks}, the script \key{run.py} regenerates the lists
+of link graphs and the terminal cases from scratch, checks the
+certificates and runs eight negative controls. The 177 terminal
+witnesses are explicit. Finding them is unnecessary for verification.
+The code uses Python and C++20 with no external solver.
+The matching test and the use of shared exterior bases are motivated
+by the graph literature~\cite{puleo,free,erik}. Each use here was
+checked for the specified rows of an arbitrary triple family.
+
+The file \key{formal/Discharge.lean} proves the numerical estimates
+and balance in Section~\ref{disch} with local restrictions as
+hypotheses. With the restriction of Lemma~\ref{eight},
+the only possible tight donor has degree nine. The strict conclusion
+assumes that simultaneous equality is impossible. The combinatorial restrictions, that
+exclusion, the geometric steps and the finite programs are justified
+by the arguments and checks above. The repository provides axiom
+reports and a fresh kernel replay for the Lean part.
+
+Javi Lopez used OpenAI Codex (GPT-6) extensively for research,
+proof development, computation, checking and writing.
+The source and reproduction instructions are at\par\nobreak
+\repo.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{az}
+R. Aharoni and S. Zerbib.
+\href{https://arxiv.org/abs/1611.07497}{A generalization of Tuza's conjecture}.
+\emph{Journal of Graph Theory} \textbf{94} (2020), 445--462.
+
+\bibitem{erdos}
+T. F. Bloom (ed.).
+\href{https://www.erdosproblems.com/167}{Erdős Problem 167}
+and \href{https://www.erdosproblems.com/719}{Erdős Problem 719}.
+Erdős Problems.
+
+\bibitem{dav}
+C. Davis and contributors.
+\href{https://github.com/1337isnot1337/solved-conjectures/blob/9a18b679ae4035ffba65a6470a998b47b4fe9e46/research/erdos-719-clique-decomposition/LINK-REDUCTION.md}{A link reduction and necessary conditions for Erdős--Sauer}.
+12 December 2026.
+
+\bibitem{free}
+L. Eriksson.
+\href{https://airr.science/papers/ARR-2026-0A6X7NTV5C944BBB/}{Tuza's conjecture for $K_4$-free graphs with maximum average degree below $67/7$ via matching-subtracted star reducibility}.
+AIRR manuscript, 8 December 2026.
+
+\bibitem{erik}
+L. Eriksson.
+\href{https://airr.science/papers/ARR-2026-0PKPPVR9PP97M8VC/}{Breaking the $\mad(G)<7$ barrier for Tuza's conjecture. $\mad(G)<249/35$ for general graphs via arbitrary-core cluster reducibility and asymmetric discharging}.
+AIRR manuscript, 9 December 2026.
+
+\bibitem{gupta}
+A. Gupta.
+\href{https://arxiv.org/abs/2608.06538}{Tuza's conjecture for graphs of maximum degree at most seven}.
+arXiv:2608.06538, 2026.
+
+\bibitem{kandasamy}
+A. Kandasamy.
+\href{https://arxiv.org/abs/2610.15269}{Tuza's conjecture for graphs of maximum degree at most 10}.
+arXiv:2610.15269, 2026.
+
+\bibitem{lopez}
+J. Lopez.
+\href{https://github.com/Javilop/erdos-719-link-covers/blob/6929656f4423321bcf5b69bb7e81b2a28060f6a1/paper.pdf}{Pair covers of triples and triple covers of four-sets}.
+December 2026.
+
+\bibitem{puleo}
+G. J. Puleo.
+\href{https://arxiv.org/abs/1308.2211}{Tuza's conjecture for graphs of maximum average degree less than 7}.
+arXiv:1308.2211, 2013.
+\end{thebibliography}
+\end{document}

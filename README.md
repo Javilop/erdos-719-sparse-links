@@ -1,0 +1,46 @@
+# Pair covers of triple systems with sparse shadows
+
+**Javi Lopez · 21 December 2026**
+
+[Paper](paper.pdf) · [LaTeX source](paper.tex) · [Verification runs](https://github.com/Javilop/erdos-719-sparse-links/actions/workflows/check.yml) · [Erdős #719](https://www.erdosproblems.com/719) · [Erdős #167](https://www.erdosproblems.com/167)
+
+Take any family of distinct triples. Its shadow graph has one edge for each pair occurring in a triple. Let $\tau$ denote the minimum number of pairs covering all triples and $\nu$ the largest number of triples with no pair repeated.
+
+**Theorem 1.** If every nonempty subgraph of the shadow has average degree at most $36/5$, then $\tau\le 2\nu$. The family need not contain all triangles of its shadow. For a graph this applies to any selection of its triangles under the same maximum average degree bound.
+
+**Corollaries 2 and 3.** For an $r$-uniform hypergraph with $r\ge3$, form the family of its complete $(r+1)$-sets. Repeatedly choose $r-2$ points, take the link of those points in the remaining family and remove the members containing them. If this clears the family and each chosen triple link passes the shadow bound above, the Erdős–Sauer decomposition bound follows. This is a partial result for arbitrary order and rank under a local hypothesis. It does not settle either general conjecture.
+
+## How to verify
+
+The proof combines written structural arguments, finite enumerations and an arithmetic proof in Lean. From this directory run the following commands on a Unix system.
+
+```sh
+python3 -B checks/run.py
+bash ci/formal.sh
+```
+
+- The finite checks use Python 3.10 or later and a GCC or Clang compiler with C++20 support. Set `CXX` to the compiler executable if needed. No solver or additional Python packages are used. The script generates four text files in `build/` and checks their SHA-256 digests. It compiles the executables in a temporary directory.
+- The second command uses Lean 4.33.1 with `leanchecker`. It compiles [Discharge.lean](formal/Discharge.lean) in a fresh directory, compares all six axiom reports with [signatures.txt](formal/signatures.txt), replays the module with `leanchecker --fresh` and tests five alterations. The only import is `Init`.
+- On Ubuntu use `sha256sum --check SHA256SUMS` to check the release files. On macOS use `shasum -a 256 -c SHA256SUMS`. The [workflow](.github/workflows/check.yml) runs the finite and Lean checks in parallel and retains the output.
+
+## Verification map
+
+| Argument | Files | Expected result |
+| --- | --- | --- |
+| Single-center test and coincident neighborhoods | [stars.py](checks/stars.py), [twins.py](checks/twins.py) | 160,241 masks of full support on seven positions. 145 shape groups and 11,975,024 minimal triples. |
+| A low point adjacent to a seven | [low_seven.py](checks/low_seven.py) | 18, 7, 7 and 0 residual configurations. The stated cross-edge and extra-neighbor conditions hold. |
+| Two low neighbors | [two_low.cpp](checks/two_low.cpp) | 11,592 placements with 32,768 graphs each. Every graph is covered by a verified interval. The number of intervals can depend on search order. |
+| Four high neighbors | [pairs.hpp](checks/pairs.hpp), [seven.cpp](checks/seven.cpp), [with_five.cpp](checks/with_five.cpp) | 6,237 orbits, 106 markings with 424 lists of 39,293 entries in all. The case with a five leaves 116 systems. |
+| Three-center certificates | [join.py](checks/join.py), [witnesses.txt](checks/witnesses.txt) | 39,832 ordinary and 11,280 exceptional systems after coalescing repetitions within each marking, plus the 116 with a five. All covered by 177 witnesses. |
+| A five next to an eight | [five_eight.cpp](checks/five_eight.cpp) | Five choices for the overlap and first link. All branches close. |
+| Discharge | [Discharge.lean](formal/Discharge.lean) | Numerical estimates, equality conditions and sum over a balanced list. |
+
+Each line of the certificate file is a packing, a vertical bar and a list of paid pairs. The first three labels are the centers. For every generated system the checker verifies that a witness uses only present rows, has no repeated pair in the packing, covers every row, pays all exterior bases and stays within the budget. The driver also rejects seven malformed witnesses and a valid but insufficient collection. A search that finds no local reduction only retains a case for further examination.
+
+**Scope of Lean.** The proof of the numerical part takes local profile restrictions and balance as hypotheses. It deduces the strict bound given that not all entries can be tight. The paper proves that geometric exclusion, the local restrictions, the reduction and link arguments. The C++ and Python checks are part of the proof and run outside Lean.
+
+## Attribution and licenses
+
+See the references in the [paper](paper.pdf) for earlier work, in particular the graph methods of Puleo and Eriksson and the link reduction of Davis and contributors. Javi Lopez used OpenAI Codex (GPT-6) extensively for research, proof development, computations, checking and writing.
+
+The code is under [MIT](LICENSE). The article, explanatory text and original certificate data are under [CC BY 4.0](LICENSE-DATA).
