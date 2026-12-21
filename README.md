@@ -10,6 +10,19 @@ Take any family of distinct triples. Its shadow graph has one edge for each pair
 
 **Corollaries 2 and 3.** For an $r$-uniform hypergraph with $r\ge3$, form the family of its complete $(r+1)$-sets. Repeatedly choose $r-2$ points, take the link of those points in the remaining family and remove the members containing them. If this clears the family and each chosen triple link passes the shadow bound above, the Erdős–Sauer decomposition bound follows. This is a partial result for arbitrary order and rank under a local hypothesis. It does not settle either general conjecture.
 
+## Where the constant comes from
+
+The tight budget in §6 of the [paper](paper.pdf) occurs at a point of degree nine with three neighbors of degree five, three of degree seven and three of degree at least eight. In the tight case each five has exactly one neighbor of degree seven, leaving four donors of degree at least eight. Each seven has at least four donors as well. Splitting each deficit into quarters gives the limiting budget for the degree-nine donor at target $x$.
+
+$$
+9-x = 3\frac{x-5}{4}+3\frac{x-7}{4}
+\qquad\Longrightarrow\qquad x=\frac{36}{5}.
+$$
+
+In the integer units used in the proof this reads $540=3\cdot165+3\cdot15$. The other profiles fit the same budget. The last part of §6 excludes simultaneous equality across the shadow. The balance explains this choice of target without asserting that the threshold is optimal.
+
+**Why local profiles suffice.** Take a counterexample to Theorem 1 with the fewest triples. A local reduction in §2 would remove all triples hit by its cover, leaving a smaller family whose shadow still satisfies the same bound. Every packing of the remaining triples extends by the local packing. Hence the counterexample has no reduction. Sections 2–5 exploit this to restrict the profiles used in §6. In particular, in the three-center check of §4 the cover includes every pair that belongs to a packed triple and avoids all three centers. This accounts for every possible contact with a triple outside the three stars.
+
 ## How to verify
 
 The proof combines written structural arguments, finite enumerations and an arithmetic proof in Lean. From this directory run the following commands on a Unix system.
