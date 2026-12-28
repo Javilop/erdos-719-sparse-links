@@ -1,5 +1,7 @@
 # From the local reductions to the discharge hypotheses
 
+[Standalone proof of Sections 2–5 in eight claims, including Lemma 4, the seven-centre search and Lemma “eight”](LOCAL-STRUCTURE.md)
+
 For [n9gn5a](https://erdosproblemaday.com/submission/n9gn5a), the numerical endpoint in [Discharge.lean](formal/Discharge.lean#L259-L270) needs allowed entries, balanced payments and the impossibility of simultaneous equality. The reduction to those inputs is a written argument with finite case checks. Throughout, $D$ is the shadow, $L_x$ records the actual triples through $x$, and $R(x,y)=N_{L_x}(y)$. In particular two vertices adjacent in $D[N(x)]$ need not be adjacent in $L_x$.
 
 ## What every successful local test proves
