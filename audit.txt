@@ -1,0 +1,11 @@
+low and seven 5 3 85 1360 18 8
+The eighteen inputs to Section 4 agree.
+low and seven 5 4 169 1690 7 4
+low and seven 6 4 169 5070 7 7
+low and seven 6 5 128 3328 0 0
+five and eight: tips, shared labels, deleted edges, maxima, visits
+3 3 0 18 29565
+3 3 1 26 98516
+3 4 1 10 41276
+4 4 1 13 28661
+4 4 2 14 34941

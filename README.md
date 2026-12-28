@@ -2,6 +2,8 @@
 
 **Javi Lopez · 21 December 2026**
 
+[A shorter proof of strictness](LOCAL-TO-STRICT.md) proves the small-link structure by hand and excludes simultaneous equality without the computed assertion on cross edges between a low point and a seven. The [companion appendix](FINITE-DETAILS.md) explains the finite inputs and includes a second implementation for two enumeration steps. The other finite hypotheses remain essential.
+
 [Paper](paper.pdf) · [LaTeX source](paper.tex) · [Verification runs](https://github.com/Javilop/erdos-719-sparse-links/actions/workflows/check.yml) · [Erdős #719](https://www.erdosproblems.com/719) · [Erdős #167](https://www.erdosproblems.com/167)
 
 Take any family of distinct triples. Its shadow graph has one edge for each pair occurring in a triple. Let $\tau$ denote the minimum number of pairs covering all triples and $\nu$ the largest number of triples with no pair repeated.

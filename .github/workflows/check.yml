@@ -15,6 +15,11 @@ jobs:
         with:
           persist-credentials: false
       - run: sha256sum --check SHA256SUMS
+      - name: Replay the independent pair checks
+        run: |
+          set -euo pipefail
+          python3 -IBS -O pair_audit.py > "$RUNNER_TEMP/pair-audit.txt"
+          cmp audit.txt "$RUNNER_TEMP/pair-audit.txt"
       - run: |
           set -euo pipefail
           python3 --version

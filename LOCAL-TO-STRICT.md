@@ -1,0 +1,41 @@
+# From irreducibility to strictness at 36/5
+
+Supplement to [n9gn5a](https://erdosproblemaday.com/submission/n9gn5a). Line references are to [paper.tex](paper.tex). The first two parts give a hand proof of the small-link structure and a replacement for the simultaneous-equality argument. In particular, **the replacement never uses the computed cross-edge assertion for a low point next to a seven**. The [finite checks appendix](FINITE-DETAILS.md) treats the remaining inputs in Sections 2–5, including a fresh Python verification of the low–seven and five–eight steps.
+
+## 1. Small links by hand (180–248)
+
+A reduction is a nonempty pair-disjoint packing and at most twice as many pairs covering every triple sharing a pair with the packing. For rows through chosen centres it suffices to cover all those rows and pay each exterior packing pair, meaning a pair avoiding every centre. Indeed an omitted row contains no centre. Removing the paid rows leaves a family whose packing extends by the chosen packing. The shadow shrinks, preserving the maximum-average-degree bound.
+
+Write $D$ for the shadow and $L_x$ for the graph on $N_D(x)$ of pairs forming actual triples with $x$. In a link $G=L_x$ write $(M,Z)$ for a matching of positive size and at most $|M|$ vertices such that every edge incident to its ends, apart from $M$, meets $Z$. Pack the triples over $M$ and buy $M$ and the spokes to $Z$. A row sharing a spoke is then covered, as is every row using a packed exterior pair. Thus this witness is impossible in an irreducible family. Link vertices have positive degree by definition. A leaf gives the witness consisting of its edge and the opposite endpoint. Hence $\delta(G)\ge2$.
+
+* On three vertices use one edge and the third vertex. On four vertices there is a perfect matching, since minimum degree two means at most a matching is missing. Use that perfect matching and take $Z$ to be the complement of one matching edge.
+* At order five or six suppose $ab,ac$ are missing. At order five call the others $d,e$. If $bc$ is present take $bc,ad$. Otherwise take $ad,be$. Minimum degree guarantees these edges. In either case pay spokes to $d,e$.
+* At order six, if there is an independent triple $I$, its vertices each have at least two neighbours in the opposite triple. If their union has size three, match them to it by Hall and pay spokes to that opposite triple. If it has size two, use a matching to these two points and pay both spokes. No edge avoids both points.
+* Otherwise $bc$ is present. If the remaining four admit a perfect matching, add $bc$ and pay spokes outside $abc$. If not, name the remaining four $a,d,e,f$ with $ad,ae$ present. Both $df,ef$ are absent since each would complete a matching. Also $de$ is present since $def$ is not independent. Hence $af$ is absent and $bf,cf$ are forced. We have two triangles $ade,bcf$. With no edge between them use $ad$ and the spoke to $e$. Otherwise rename the cross edge $bd$ and take $bd,ae,cf$ with spokes outside $aef$.
+
+Thus every link has order at least five and at orders five and six only a matching can be missing. Conversely such graphs survive the star test. With $m=|M|\ge2$, at least three vertices remain outside $Z$. If $M$ leaves at most one vertex their induced edges would have to form a matching. If $m=2$ at order six, at least four vertices remain including a matched endpoint with two remaining neighbours. Both are impossible. For $m=1$ the minimum degree is at least three. This explains $21(1+10+15)=546$ and $7(1+15+45+15)=532$ on seven positions. The full-support list still uses [stars.py](checks/stars.py).
+
+## 2. A direct obstruction to simultaneous equality (808–839)
+
+Here is a separate proof of the geometry input to [strictDischarge](formal/Discharge.lean#L259-L270). Work in a nonempty irreducible family and assume the admissible, balanced entries are all tight. There is a high point, since balance would otherwise give a nonempty graph of average $36/5$ and maximum degree seven. Every high has precisely three high neighbours, three sevens and three fives each adjacent to one seven. By low independence ([appendix](FINITE-DETAILS.md), lines 286–328 of the paper), each of these fives $y$ has a set $S_y$ of four high neighbours and just one other neighbour $q$, a seven.
+
+Any two nonadjacent fives have at most three common neighbours. Otherwise match four common points perfectly at each five, choosing different perfect matchings. A missing matching rules out at most one of the three possibilities at either centre. The four packed rows are pair-disjoint. Pay the six pairs on the four points and the one remaining spoke at each centre. This works even if the remaining neighbours coincide. In particular the $S_y$ are distinct.
+
+Write $G$ for the graph induced by the high points. It is cubic. Each $G[S_y]$ has minimum degree two, since the four-point part of $L_y$ misses at most a matching. At any high $v$, for each of its three fives $y$ put
+$$
+ A_y=\{w\in N_G(v):vyw\text{ is a row}\}.
+$$
+By the missing matching at $y$, this set has size two or three. Two of these sets of size two cannot be equal. For completeness, if both equal $\{j,k\}$ then at the respective fives $y,z$ the remaining high neighbours $a,b$ miss $v$ in the respective links and so see both $j,k$ there. Pack
+$yaj,yvk,zbk,zvj$. Pay the four bases $aj,vk,bk,vj$ and the two spokes at each centre outside $\{v,a,j\}$ and $\{v,b,k\}$ respectively. Among $v,a,j$ the pairs $aj,vj$ are paid and $va$ absent. Among $v,b,k$ the pairs $bk,vk$ are paid and $vb$ absent. This works even if $a=b$.
+
+Consequently any two neighbours of $v$ in $G$ occur with it in some $S_y$. Either an $A_y$ is full or the three two-element choices exhaust the pairs. **The graph $G$ is triangle-free.** Otherwise a triangle lies in one $S_y$, and its fourth point is adjacent to at least two vertices of the triangle. Thus there are adjacent vertices $v,w$ with two other common neighbours $b,c$. Both $v,w$ have now used all three high neighbours. A four-set of minimum induced degree two containing $v$ can be $\{v,w,b,c\}$ or use exactly two of $w,b,c$ and an outside point. In the second case, if it uses $w$, the outside point can have at most one neighbour in the set. Otherwise the outside point must see both $b,c$, with at most one choice because $b$ already sees $v,w$. At most two sets are possible, contradicting the three distinct sets at $v$.
+
+Fix one five $y$. Now $G[S_y]$ and $L_y[S_y]$ are the same four-cycle $C$, since both have minimum degree two and the first is triangle-free. Each cycle vertex already misses its opposite in $L_y$, so $yqr$ occurs for every $r\in S_y$. Write $a,b$ for the other two neighbours of $q$ besides $y,S_y$, and $B=L_q-y$. The edges of $B$ within $S_y$ belong to $C$. Neither $a$ nor $b$ sees $y$ in $L_q$.
+
+* If $B$ contains a cycle edge, we can choose such an edge $gh$ and a disjoint edge $e$ in $B$ meeting $\{a,b\}$. Use $ab$ if present. Otherwise each of $a,b$ sees at least two cycle vertices. If all these contacts are at $g,h$, another cycle edge must occur in $B$ since each remaining cycle vertex needs a neighbour besides $y$ in $L_q$. Switch to that other edge and use a contact to the endpoint left free. Pack at $y$ the perfect matching of $C$ avoiding $gh$, and at $q$ the two edges $gh,e$. Buy the four edges of $C$, $e$, and $yq,qa,qb$.
+* If $B$ contains no cycle edge, each cycle vertex sees $a$ or $b$ in $B$, and both $a,b$ have cycle contacts by minimum link degree two. Some consecutive cycle vertices $r,s$ therefore have $ar,bs\in B$. Otherwise consecutive vertices would have the same singleton contact throughout the cycle. Choose $i\in S_y\setminus\{r,s\}$. Pack $yrs,qar,qbs,yqi$. Buy $rs,ar,bs,yq,qa,qb$ and the two spokes from $y$ to opposite cycle vertices.
+
+Both packings have four rows. The eight paid pairs cover both stars and include every exterior base. This rules out the tight configuration directly. Nothing here assumes that a triangle in the shadow is itself a row.
+
+
+This supplies the last geometry hypothesis. Applying the strict numerical discharge proves that an irreducible family has average shadow degree greater than $36/5$. Under the maximum-average-degree bound every nonempty residual family therefore admits a reduction. Induction gives $\tau\le2\nu$.
