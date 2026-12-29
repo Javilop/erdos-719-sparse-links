@@ -38,6 +38,10 @@ bash ci/formal.sh
 - The second command uses Lean 4.33.1 with `leanchecker`. It compiles [Discharge.lean](formal/Discharge.lean) in a fresh directory, compares all six axiom reports with [signatures.txt](formal/signatures.txt), replays the module with `leanchecker --fresh` and tests five alterations. The only import is `Init`.
 - On Ubuntu use `sha256sum --check SHA256SUMS` to check the release files. On macOS use `shasum -a 256 -c SHA256SUMS`. The [workflow](.github/workflows/check.yml) runs the finite and Lean checks in parallel and retains the output.
 
+## Independent recomputations for the 29 December review
+
+[Three new checks for n9gn5a](independent/README.md) cover the two low neighbours, the seven-centre gluing and the five next to an eight. Run `python3 -IBS independent/run.py` from the repository root. This regenerates the seven-point lists and searches for its own certificates on every one of the 51,228 systems. The [earlier guide](LOCAL-STRUCTURE.md) and the original calculations remain available.
+
 ## Verification map
 
 | Argument | Files | Expected result |
